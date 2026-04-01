@@ -32,7 +32,7 @@ graph TD
     J -->|Prop Firm Intraday| K[Engine Alpha: Micro-Kelly 0.5%]
     J -->|Own Capital EOD| L[Engine Beta: Quarter-Kelly 2.5%]
     
-    📂 Complete File Directory
+📂 Complete File Directory
 Plaintext
 TITAN-AEGIS/
 │
@@ -61,18 +61,208 @@ TITAN-AEGIS/
 └── execution/
     ├── live_rust_engine.rs   # Ultra-low latency Dual-Consensus execution gate
     └── websocket_feed.rs     # Sub-millisecond broker ingestion
-    🧬 Phase 1: The Universal Data Pool (loader.py)To achieve AGI-level market intuition, the model must learn universal physics, not specific assets.Asset Blinding: 10 years of 1-Hour OHLCV data across Forex, CFDs, and Equities are concatenated. Ticker symbols are stripped. The AI does not know what it is trading.HPC I/O Optimization: The 10-million-row CSV is converted into a memory-mapped NumPy (.npy) tensor. This bypasses hard drive bottlenecks, allowing A100/H100 GPUs to stream data at 4,000+ MB/s, preventing the "CSV Death" bottleneck.📐 Phase 2: The 10-Primitive Physics Tensor (features.py)We destroy absolute prices. The raw OHLCV is mathematically translated into 10 orthogonal dimensions. By the laws of Information Theory and the Universal Approximation Theorem, these 10 primitives contain 100% of the market's entropy. Adding an 11th input induces collinearity poisoning.The Momentum & Geometry (The Body)p1 - Log Return: Inter-bar velocity. $p_1 = \ln(C_t / C_{t-1})$p2 - Body Ratio: Open-to-Close compression. $p_2 = \frac{C - O}{H - L}$p5 - Close Location Value (CLV): The internal balance point. $p_5 = \frac{2C - H - L}{H - L}$The Volatility & Traps (The Wicks)(Calculated using a strict 20-period rolling baseline to establish immediate local "sea level")p6 - Range Surprise: Local volatility shock. $p_6 = \frac{H - L}{\mu_{20}(H-L)}$p8 - Gap Shock: Discontinuous pricing jumps.p3 & p4 - Upper/Lower Shadows: Quantifies the exact percentage of trapped liquidity and rejected energy.The Deep Thermodynamics (The Mind)p7 - Log Volume Surprise: Excess transacted energy. $p_7 = \ln(V / \mu_{20}(V))$p9 - Log-Normalized Viscosity: Native Iceberg Order detector (Kyle's Lambda equivalent). High viscosity = vacuum; Low viscosity = hidden institutional absorption. $p_9 = p_6 - p_7$p10 - Fractional Differencing (Macro GPS): Mathematically compresses 10,000 hours of structural trend memory into a single floating-point number without losing stationarity. $d=0.45$⛓️ Phase 3: The Corruptor Stack (The PyTorch Torture Chamber)Before data enters the neural network sequence window (168 hours), it passes through a brutal PyTorch DataLoader pipeline to physically prevent the AI from memorizing the past.Gaussian Noise: Microscopic mathematical static ($\sigma = 0.01$) is injected into every primitive.Masked Sequence Blackout (MTSM): 20% of the 168-hour sequence is randomly overwritten with zeros. The AI is forced to hallucinate and bridge the missing physics.Time-Decay Sample Weighting: The loss function is weighted ($\lambda = 2.0$) to punish the AI twice as hard for mistakes made in recent market regimes compared to ancient data.🏭 Phase 4: The Optuna Mutation FactoryThe automated breeding ground for neural architectures.The Swarm: Utilizing Colab Pro (A100 instances) or AWS clusters, Optuna utilizes TPE (Tree-structured Parzen Estimator) to intelligently search the hyperparameter space.Hyperband Execution: By Epoch 5, any mutated brain that fails to accurately predict the MFE/MAE quantiles through the Blackout Corruptor is ruthlessly terminated. Only the apex models survive.🧠 Phase 5: The Dual-Brain CoreSurviving models are split into two completely different mathematical architectures. They process the exact same 168-hour window but "think" differently.Brain A: AEGIS Mamba (cmamba.py): Uses State Space Models (SSMs) and Causal Convolutions to sweep sequentially across time. It updates its hidden state, filtering high-frequency noise while riding the deep p10 macro-gravity.Brain B: iTransformer (iTransformer.py): An Inverted Transformer. It looks at the entire 168-hour block simultaneously, embedding the primitives as tokens rather than the time-steps. It uses cross-attention matrices to find alien, non-linear geometries (e.g., how a spike in p9 40 hours ago interacts with a p3 wick today).⚖️ Phase 6: Orthogonal Execution & Risk ManagementTo defeat the statistical death-trap of Trade Clustering (Serial Correlation), the fund is split into two mathematically orthogonal execution dimensions.1. The Dual-Consensus GateThe live Rust engine polls both Brain A and Brain B. If Mamba outputs "LONG" but iTransformer outputs "WAIT", the system fires NO_TRADE. Both brains must mathematically agree.2. Capital AllocationEngine Alpha (Prop Firm Intraday Scan - 50% Focus): Scans Forex, Crypto, and CFDs hourly. Because it operates within artificial Prop Firm trailing drawdown rules, it utilizes a strict Micro-Kelly risk size of 0.25% to 0.5% per trade.Engine Beta (Own Capital EOD Swing - 50% Focus): Trades Indian Stocks and Vantage CFDs. Enters right before market close to capture overnight gaps and macro trends, bypassing intraday noise. Free from prop firm rules, it uses a highly aggressive Quarter-Kelly risk size of 1.5% to 2.5% per trade.📟 Live Execution Interface (Terminal Output)Instead of binary "Buy/Sell" signals, Titan-AEGIS utilizes a CRPS Pinball loss function to predict the exact quantiles of Maximum Favorable/Adverse Excursion (MFE/MAE). The live terminal outputs the following structure for quantitative execution:Plaintext[ HORIZON: LIFECYCLE OF NEXT 6-12 Hours ]
-ASSET_ID     : [BLINDED_01A]
-CONSENSUS    : VALIDATED (Mamba: 0.88 | iTrans: 0.91)
 
-[ 🛡️ UNIVERSAL ENTRY RISK ]
-Expected Max Drawdown : -0.18%  (Structural Invalidation Level)
+    # ==========================================
+# PHASE 1: UNIVERSAL DATA POOL (loader.py)
+# ==========================================
+import pandas as pd
+import numpy as np
+import glob
+import os
 
-[ ⬆️ LONG TARGET PROBABILITIES (Assuming -0.18% Holds) ]
-90% Confidence (Initiation)   : Price hits +0.45%
-75% Confidence (Continuation) : Price hits +0.88%
-50% Confidence (Median Peak)  : Price hits +1.42%
-10% Confidence (Exhaustion)   : Price hits +2.90%
+def build_universal_tensor(data_dir: str, output_path: str) -> np.memmap:
+    files = glob.glob(os.path.join(data_dir, "*.csv"))
+    blinded_data = []
+    
+    for file in files:
+        df = pd.read_csv(file)
+        # Asset Blinding: Destroy Ticker/Symbol
+        df = df[['Open', 'High', 'Low', 'Close', 'Volume']] 
+        blinded_data.append(df)
+        
+    global_df = pd.concat(blinded_data, ignore_index=True)
+    
+    # HPC I/O Optimization: Convert to Memory-Mapped NumPy Tensor
+    tensor_shape = (len(global_df), 5)
+    fp = np.memmap(output_path, dtype='float32', mode='w+', shape=tensor_shape)
+    fp[:] = global_df.values[:]
+    fp.flush()
+    return fp
 
-[ ⬇️ OPPOSING SHORT MATRIX ]
-Expected Max Drawdown : +0.65%  (Short thesis requires massive upside risk)
+# ==========================================
+# PHASE 2: 10-PRIMITIVE TENSOR (features.py)
+# ==========================================
+def compute_primitives(O: np.ndarray, H: np.ndarray, L: np.ndarray, C: np.ndarray, V: np.ndarray) -> dict:
+    # Baseline Rolling Windows
+    roll_20_HL_mean = pd.Series(H - L).rolling(20).mean().values
+    roll_20_V_mean = pd.Series(V).rolling(20).mean().values
+    
+    # Safe division epsilon
+    eps = 1e-8
+
+    # --- The Momentum & Geometry (The Body) ---
+    p1 = np.log(C / (np.roll(C, 1) + eps))                                      # Log Return
+    p2 = (C - O) / (H - L + eps)                                                # Body Ratio
+    p5 = (2 * C - H - L) / (H - L + eps)                                        # Close Location Value (CLV)
+
+    # --- The Volatility & Traps (The Wicks) ---
+    p6 = (H - L) / (roll_20_HL_mean + eps)                                      # Range Surprise
+    p8 = np.log(O / (np.roll(C, 1) + eps))                                      # Gap Shock
+    p3 = (H - np.maximum(O, C)) / (H - L + eps)                                 # Upper Shadow
+    p4 = (np.minimum(O, C) - L) / (H - L + eps)                                 # Lower Shadow
+
+    # --- The Deep Thermodynamics (The Mind) ---
+    p7 = np.log(V / (roll_20_V_mean + eps))                                     # Log Volume Surprise
+    p9 = p6 - p7                                                                # Log-Normalized Viscosity
+    
+    def fractional_difference(series: np.ndarray, d: float = 0.45) -> np.ndarray:
+        # Pseudo-code for binomial expansion weighting
+        return np.convolve(series, weights_d(d), mode='same') 
+
+    p10 = fractional_difference(C, d=0.45)                                      # Macro GPS
+
+    return np.column_stack([p1, p2, p3, p4, p5, p6, p7, p8, p9, p10])
+
+# ==========================================
+# PHASE 3: CORRUPTOR STACK (corruptor.py)
+# ==========================================
+import torch
+from torch.utils.data import Dataset
+
+class TitanAegisDataset(Dataset):
+    def __init__(self, tensor_10d: torch.Tensor, seq_len: int = 168):
+        self.data = tensor_10d
+        self.seq_len = seq_len
+        self.sigma = 0.01
+        self.mask_ratio = 0.20
+        self.lambda_decay = 2.0
+        
+    def __getitem__(self, idx):
+        x = self.data[idx : idx + self.seq_len].clone()
+        y = self.data[idx + self.seq_len : idx + self.seq_len + 12].clone() # 12H Horizon
+        
+        # 1. Gaussian Noise Injection
+        noise = torch.randn_like(x) * self.sigma
+        x_corrupted = x + noise
+        
+        # 2. Masked Sequence Blackout (MTSM)
+        mask_len = int(self.seq_len * self.mask_ratio)
+        mask_start = torch.randint(0, self.seq_len - mask_len, (1,)).item()
+        x_corrupted[mask_start : mask_start + mask_len] = 0.0
+        
+        # 3. Time-Decay Sample Weighting (computed in loss function)
+        weight = torch.exp(-self.lambda_decay * (1.0 - (idx / len(self.data))))
+        
+        return x_corrupted, y, weight
+
+# ==========================================
+# PHASE 4: OPTUNA MUTATION FACTORY (factory.py)
+# ==========================================
+import optuna
+
+def objective(trial):
+    lr = trial.suggest_float("lr", 1e-5, 1e-2, log=True)
+    dropout = trial.suggest_float("dropout", 0.1, 0.5)
+    
+    # Model init, training loop omitted for brevity
+    # Predict MFE/MAE Quantiles
+    # return val_loss
+
+study = optuna.create_study(
+    direction="minimize",
+    sampler=optuna.samplers.TPESampler(),
+    pruner=optuna.pruners.HyperbandPruner(min_resource=1, max_resource=50, reduction_factor=3)
+)
+# study.optimize(objective, n_trials=2000)
+
+# ==========================================
+# PHASE 5: DUAL-BRAIN CORE (models.py)
+# ==========================================
+import torch.nn as nn
+
+class DualBrainConsensusCore(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        # Brain A: Sequential Macro-Integration
+        self.mamba = CMamba(
+            num_features=10, 
+            d_states=16, 
+            expand=2
+        )
+        
+        # Brain B: Cross-Feature Geometric Tension
+        self.i_transformer = iTransformer(
+            num_features=10, 
+            seq_len=168, 
+            pred_len=12
+        )
+
+    def forward(self, x):
+        mamba_out = self.mamba(x)
+        itrans_out = self.i_transformer(x)
+        return mamba_out, itrans_out
+
+# ==========================================
+# PHASE 6: ORTHOGONAL EXECUTION (execution.rs / python pseudo)
+# ==========================================
+class OrthogonalRiskManager:
+    def __init__(self):
+        self.required_win_rate = 0.55
+        
+        # Engine Alpha
+        self.prop_firm_rules = {
+            "focus": ["Forex", "Crypto", "CFDs"],
+            "timeframe": "1H Intraday",
+            "max_daily_drawdown": 0.05,
+            "micro_kelly_risk": 0.005  # 0.5% per trade
+        }
+        
+        # Engine Beta
+        self.own_capital_rules = {
+            "focus": ["Indian Stocks", "Vantage CFDs"],
+            "timeframe": "EOD Swing",
+            "quarter_kelly_risk": 0.025 # 2.5% per trade
+        }
+
+    def execute_logic_gate(self, mamba_signal, itrans_signal, engine_type):
+        if mamba_signal == "LONG" and itrans_signal == "LONG":
+            risk = self.prop_firm_rules["micro_kelly_risk"] if engine_type == "ALPHA" else self.own_capital_rules["quarter_kelly_risk"]
+            return {"ACTION": "EXECUTE_LONG", "RISK_ALLOCATION": risk}
+        
+        elif mamba_signal == "SHORT" and itrans_signal == "SHORT":
+            risk = self.prop_firm_rules["micro_kelly_risk"] if engine_type == "ALPHA" else self.own_capital_rules["quarter_kelly_risk"]
+            return {"ACTION": "EXECUTE_SHORT", "RISK_ALLOCATION": risk}
+            
+        else:
+            return {"ACTION": "NO_TRADE", "REASON": "CONSENSUS_FAILED"}
+
+# ==========================================
+# TERMINAL OUTPUT / UI FORMAT
+# ==========================================
+import json
+
+terminal_output = {
+    "HORIZON": "LIFECYCLE OF NEXT 6-12 Hours",
+    "ASSET_ID": "[BLINDED_01A]",
+    "CONSENSUS": {
+        "STATUS": "VALIDATED",
+        "Mamba_Confidence": 0.88,
+        "iTrans_Confidence": 0.91
+    },
+    "UNIVERSAL_ENTRY_RISK": {
+        "Expected_Max_Drawdown_MAE": "-0.18%",
+        "Note": "Structural Invalidation Level"
+    },
+    "LONG_TARGET_PROBABILITIES": {
+        "90_Confidence_Initiation": "+0.45%",
+        "75_Confidence_Continuation": "+0.88%",
+        "50_Confidence_Median_Peak": "+1.42%",
+        "10_Confidence_Exhaustion": "+2.90%"
+    },
+    "OPPOSING_SHORT_MATRIX": {
+        "Expected_Max_Drawdown_MAE": "+0.65%",
+        "Note": "Short thesis requires massive upside risk"
+    }
+}
+
+# print(json.dumps(terminal_output, indent=4))
